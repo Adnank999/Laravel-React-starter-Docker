@@ -3,6 +3,8 @@ import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
+import { useEcho } from '@laravel/echo-react';
+import { useEffect } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -12,6 +14,17 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Dashboard() {
+    const { leaveChannel, leave, stopListening, listen } = useEcho('profile', 'profileUpdated', (eventData) => {
+        console.log('eventData', eventData);
+    });
+
+    useEffect(() => {
+        // Optional: Manually control listening/leaving
+        // listen(); // Start listening
+        return () => {
+            leaveChannel(); // Clean up when component unmounts
+        };
+    }, [leaveChannel]);
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
